@@ -24,3 +24,6 @@ venv.bak/
 # Agent directories
 .agents/
 .gemini/
+
+# Large data files - not needed for deployment (fallback medians are hardcoded)
+data/data.csv
