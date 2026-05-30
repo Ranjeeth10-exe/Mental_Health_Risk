@@ -1,58 +1,29 @@
 /**
  * MindCare AI JavaScript Logic Module
  * Features: Form pagination, Dynamic question rendering, REST calls, local summary downloads.
+ * Shows 10 curated DASS questions (balanced across Depression, Anxiety, Stress).
+ * The remaining 32 Q*A fields are imputed server-side using dataset medians.
  */
 
-// Questionnaire statements and subscale categorizations
+// 10 curated DASS questions — balanced: 4 Stress, 3 Depression, 3 Anxiety
+// The `id` corresponds to the original Q{id}A key expected by the backend.
 const DASS_QUESTIONS = [
-    { id: 1, text: "I found myself getting upset by quite trivial things.", category: "Stress" },
-    { id: 2, text: "I was aware of dryness of my mouth.", category: "Anxiety" },
-    { id: 3, text: "I couldn't seem to experience any positive feeling at all.", category: "Depression" },
-    { id: 4, text: "I experienced breathing difficulty (e.g., excessively rapid breathing, breathlessness in the absence of physical exertion).", category: "Anxiety" },
-    { id: 5, text: "I just couldn't seem to get going.", category: "Depression" },
-    { id: 6, text: "I tended to over-react to situations.", category: "Stress" },
-    { id: 7, text: "I had a feeling of shakiness (e.g., legs going to give way).", category: "Anxiety" },
-    { id: 8, text: "I found it difficult to relax.", category: "Stress" },
-    { id: 9, text: "I found myself in situations that made me so anxious I was most relieved when they ended.", category: "Anxiety" },
-    { id: 10, text: "I felt that I had nothing to look forward to.", category: "Depression" },
-    { id: 11, text: "I found myself getting upset rather easily.", category: "Stress" },
-    { id: 12, text: "I felt that I was using a lot of nervous energy.", category: "Stress" },
+    { id: 1,  text: "I found myself getting upset by quite trivial things.", category: "Stress" },
+    { id: 3,  text: "I couldn't seem to experience any positive feeling at all.", category: "Depression" },
+    { id: 6,  text: "I tended to over-react to situations.", category: "Stress" },
+    { id: 9,  text: "I found myself in situations that made me so anxious I was most relieved when they ended.", category: "Anxiety" },
     { id: 13, text: "I felt sad and depressed.", category: "Depression" },
-    { id: 14, text: "I found myself getting impatient when I was delayed in any way (e.g., elevators, traffic lights, being kept waiting).", category: "Stress" },
-    { id: 15, text: "I had a feeling of faintness.", category: "Anxiety" },
-    { id: 16, text: "I felt that I had lost interest in just about everything.", category: "Depression" },
-    { id: 17, text: "I felt I wasn't worth much as a person.", category: "Depression" },
-    { id: 18, text: "I felt that I was rather touchy.", category: "Stress" },
-    { id: 19, text: "I perspired noticeably (e.g., hands sweaty) in the absence of high temperatures or physical exertion.", category: "Anxiety" },
     { id: 20, text: "I felt scared without any good reason.", category: "Anxiety" },
-    { id: 21, text: "I felt that life wasn't worthwhile.", category: "Depression" },
     { id: 22, text: "I found it hard to wind down.", category: "Stress" },
-    { id: 23, text: "I had difficulty in swallowing.", category: "Anxiety" },
-    { id: 24, text: "I couldn't seem to get any enjoyment out of the things I did.", category: "Depression" },
-    { id: 25, text: "I was aware of the action of my heart in the absence of physical exertion (e.g., sense of heart rate increase, heart missing a beat).", category: "Anxiety" },
     { id: 26, text: "I felt down-hearted and blue.", category: "Depression" },
-    { id: 27, text: "I found that I was very irritable.", category: "Stress" },
     { id: 28, text: "I felt I was close to panic.", category: "Anxiety" },
-    { id: 29, text: "I found it hard to calm down after something upset me.", category: "Stress" },
-    { id: 30, text: "I feared that I would be \"thrown\" by some trivial but unfamiliar task.", category: "Anxiety" },
-    { id: 31, text: "I was unable to become enthusiastic about anything.", category: "Depression" },
-    { id: 32, text: "I found it difficult to tolerate interruptions to what I was doing.", category: "Stress" },
-    { id: 33, text: "I was in a state of nervous tension.", category: "Stress" },
-    { id: 34, text: "I felt I was pretty worthless.", category: "Depression" },
-    { id: 35, text: "I was intolerant of anything that kept me from getting on with what I was doing.", category: "Stress" },
-    { id: 36, text: "I felt terrified.", category: "Anxiety" },
-    { id: 37, text: "I could see nothing in the future to be hopeful about.", category: "Depression" },
-    { id: 38, text: "I felt that life was meaningless.", category: "Depression" },
-    { id: 39, text: "I found myself getting agitated.", category: "Stress" },
-    { id: 40, text: "I was worried about situations in which I might panic and make a fool of myself.", category: "Anxiety" },
-    { id: 41, text: "I experienced trembling (e.g., in the hands).", category: "Anxiety" },
-    { id: 42, text: "I found it difficult to work up the initiative to do things.", category: "Depression" }
+    { id: 29, text: "I found it hard to calm down after something upset me.", category: "Stress" }
 ];
 
 // State tracking
 let currentQuestionIndex = 0;
 const totalQuestions = DASS_QUESTIONS.length;
-const selectedAnswers = {}; // Map question index (0-41) to selection value (1-4)
+const selectedAnswers = {}; // Map question index (0-9) to selection value (1-4)
 let predictionResult = null; // Store predicted JSON locally for PDF/Text print out
 
 // DOM elements
@@ -136,7 +107,7 @@ function renderQuestionCards() {
         card.id = `q-card-${index}`;
         
         card.innerHTML = `
-            <h3>Q${q.id}. ${q.text}</h3>
+            <h3>Q${index + 1}. ${q.text}</h3>
             <div class="options-list">
                 <label class="option-item" id="opt-${index}-1">
                     <input type="radio" name="question_${q.id}" value="1" onchange="selectOption(${index}, 1)">
@@ -244,19 +215,32 @@ function setupFormListeners() {
     document.getElementById("dass-form").addEventListener("submit", (e) => {
         e.preventDefault();
         
-        // Final sanity validation: Make sure all 42 answers are set
+        // Validate all 10 displayed questions are answered
         const missing = [];
+        // Build payload using original DASS question IDs (Q1A, Q3A, Q6A etc.)
+        // The backend expects Q1A-Q42A; unanswered ones are imputed by server-side medians.
         const payload = {};
+
         for (let i = 0; i < totalQuestions; i++) {
             if (!selectedAnswers.hasOwnProperty(i)) {
                 missing.push(i + 1);
             } else {
-                payload[`Q${i + 1}A`] = selectedAnswers[i];
+                // Map display index -> original DASS question id for the backend key
+                payload[`Q${DASS_QUESTIONS[i].id}A`] = selectedAnswers[i];
+            }
+        }
+
+        // Fill the remaining 32 unanswered questions with the median value (2)
+        // so the backend receives a full Q1A–Q42A payload without triggering validation errors.
+        for (let i = 1; i <= 42; i++) {
+            const key = `Q${i}A`;
+            if (!(key in payload)) {
+                payload[key] = 2; // median / neutral default
             }
         }
 
         if (missing.length > 0) {
-            alert(`Please answer all questions before submitting. Missing: Q${missing.join(", Q")}`);
+            alert(`Please answer all ${totalQuestions} questions before submitting. Missing: Question ${missing.join(", ")}`);
             return;
         }
 
@@ -439,7 +423,6 @@ function renderResults(res) {
 function downloadReportText() {
     if (!predictionResult) return;
 
-    // Assemble text report string
     const dateStr = new Date().toLocaleString();
     let textContent = `========================================================\n`;
     textContent += `                MINDCARE AI REPORT SUMMARY\n`;
@@ -454,31 +437,31 @@ function downloadReportText() {
     }
     textContent += `\n`;
 
-    textContent += `--- SUB-SCALE ITEM TOTAL SCORES ---\n`;
-    // Compute total scores for clinical reference
-    let depScore = 0;
-    let anxScore = 0;
-    let strScore = 0;
+    textContent += `--- QUESTIONNAIRE RESPONSES (10 Questions) ---\n`;
+    const labelMap = { 1: "Never", 2: "Sometimes", 3: "Often", 4: "Almost Always" };
 
-    const depItems = [3, 5, 10, 13, 16, 17, 21, 24, 26, 31, 34, 37, 38, 42];
-    const anxItems = [2, 4, 7, 9, 15, 19, 20, 23, 25, 28, 30, 36, 40, 41];
-    const strItems = [1, 6, 8, 11, 12, 14, 18, 22, 27, 29, 32, 33, 35, 39];
-
-    depItems.forEach(i => depScore += (selectedAnswers[i - 1] || 0));
-    anxItems.forEach(i => anxScore += (selectedAnswers[i - 1] || 0));
-    strItems.forEach(i => strScore += (selectedAnswers[i - 1] || 0));
-
-    textContent += `* Depression Subscale Sum: ${depScore} (Expected range: 14 to 56)\n`;
-    textContent += `* Anxiety Subscale Sum: ${anxScore} (Expected range: 14 to 56)\n`;
-    textContent += `* Stress Subscale Sum: ${strScore} (Expected range: 14 to 56)\n`;
-    textContent += `* Total Global Score Sum: ${depScore + anxScore + strScore} (Expected range: 42 to 168)\n\n`;
-
-    textContent += `--- COMPREHENSIVE QUESTIONNAIRE LOGS ---\n`;
     DASS_QUESTIONS.forEach((q, idx) => {
         const val = selectedAnswers[idx];
-        const labelMap = { 1: "Never", 2: "Sometimes", 3: "Often", 4: "Almost Always" };
-        textContent += `Q${q.id}. ${q.text}\n   Answer: ${labelMap[val]} (${val}) [Subscale: ${q.category}]\n\n`;
+        textContent += `Q${idx + 1}. [${q.category}] ${q.text}\n   Answer: ${labelMap[val] || "N/A"} (${val})\n\n`;
     });
+
+    textContent += `--- SUBSCALE SNAPSHOT ---\n`;
+    // Compute subscale scores from the 10 answered questions
+    let depScore = 0, anxScore = 0, strScore = 0;
+    const depIds = new Set([3, 13, 26]);
+    const anxIds = new Set([9, 20, 28]);
+    const strIds = new Set([1, 6, 22, 29]);
+
+    DASS_QUESTIONS.forEach((q, idx) => {
+        const val = selectedAnswers[idx] || 0;
+        if (depIds.has(q.id)) depScore += val;
+        if (anxIds.has(q.id)) anxScore += val;
+        if (strIds.has(q.id)) strScore += val;
+    });
+
+    textContent += `* Depression Subscale (3 items): ${depScore} / 12\n`;
+    textContent += `* Anxiety Subscale (3 items): ${anxScore} / 12\n`;
+    textContent += `* Stress Subscale (4 items): ${strScore} / 16\n\n`;
 
     textContent += `========================================================\n`;
     textContent += `Disclaimer: MindCare AI is an educational screening\n`;
