@@ -207,10 +207,38 @@ function setupNavbar() {
 }
 
 /* ══════════════════════════════════════════════════════
-   NAVIGATION — section switching (no #performance)
+   SECTION SWITCHER — single source of truth
+══════════════════════════════════════════════════════ */
+function showSection(targetId) {
+    const allSections = document.querySelectorAll('.section');
+    const allNavLinks = document.querySelectorAll('.nav-link');
+
+    // Switch sections using classList only — never touch style.display
+    allSections.forEach(sec => {
+        if (sec.id === targetId) {
+            sec.classList.add('active-section');
+        } else {
+            sec.classList.remove('active-section');
+        }
+    });
+
+    // Sync nav active state
+    allNavLinks.forEach(l => {
+        const href = l.getAttribute('href');
+        if (href && href.substring(1) === targetId) {
+            l.classList.add('active');
+        } else {
+            l.classList.remove('active');
+        }
+    });
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ══════════════════════════════════════════════════════
+   NAVIGATION — section switching
 ══════════════════════════════════════════════════════ */
 function setupNavigationLinks() {
-    const sections = document.querySelectorAll('.section');
     const navLinks = document.querySelectorAll('.nav-link');
     const navMenu  = document.getElementById('nav-menu');
     const toggle   = document.getElementById('nav-toggle-btn');
@@ -225,22 +253,7 @@ function setupNavigationLinks() {
             const targetId = link.getAttribute('href').substring(1);
             if (!targetId) return;
 
-            navLinks.forEach(l => l.classList.remove('active'));
-            link.classList.add('active');
-
-            sections.forEach(sec => {
-                if (sec.id === targetId) {
-                    sec.classList.add('active-section');
-                } else {
-                    sec.classList.remove('active-section');
-                }
-            });
-
-            if (targetId !== 'results') {
-                resultsSection.style.display = 'none';
-            }
-
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showSection(targetId);
         });
     });
 
@@ -249,7 +262,7 @@ function setupNavigationLinks() {
     if (startBtn) {
         startBtn.addEventListener('click', e => {
             e.preventDefault();
-            document.getElementById('nav-assessment-link').click();
+            showSection('assessment');
         });
     }
 
@@ -257,7 +270,7 @@ function setupNavigationLinks() {
     if (learnBtn) {
         learnBtn.addEventListener('click', e => {
             e.preventDefault();
-            document.getElementById('nav-about-link').click();
+            showSection('about');
         });
     }
 
@@ -265,7 +278,7 @@ function setupNavigationLinks() {
     if (navCta) {
         navCta.addEventListener('click', e => {
             e.preventDefault();
-            document.getElementById('nav-assessment-link').click();
+            showSection('assessment');
         });
     }
 }
@@ -461,8 +474,7 @@ function setupFormListeners() {
         renderQuestionCards();
         renderStepDots();
         showQuestion(0);
-        resultsSection.style.display = 'none';
-        document.getElementById('nav-assessment-link').click();
+        showSection('assessment');
     });
 
     // Download
@@ -579,17 +591,8 @@ function renderResults(res) {
         document.getElementById('prob-bar-high').style.width   = `${pHigh}%`;
     }, 300);
 
-    // Show results
-    resultsSection.style.display = 'block';
-    resultsSection.classList.add('active-section');
-
-    // Hide other sections
-    document.querySelectorAll('.section').forEach(sec => {
-        if (sec.id !== 'results') sec.classList.remove('active-section');
-    });
-    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Show results section using the unified switcher
+    showSection('results');
 }
 
 /* ══════════════════════════════════════════════════════
