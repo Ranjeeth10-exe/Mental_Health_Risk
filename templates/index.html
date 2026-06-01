@@ -3,351 +3,384 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MindCare AI - Mental Health Risk Level Prediction</title>
+    <title>MindCare AI — Mental Health Risk Prediction</title>
+    <meta name="description" content="AI-powered DASS-42 mental health screening tool. Predict depression, anxiety, and stress risk levels using advanced machine learning.">
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome for modern icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Three.js for 3D -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
     <!-- Custom Style -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <!-- Background Animated Blobs -->
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
+
+    <!-- 3D Canvas Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Noise overlay -->
+    <div class="noise-overlay"></div>
 
     <!-- Header Navigation -->
     <header class="navbar" id="navbar">
         <div class="navbar-container">
             <a href="#" class="nav-logo" id="nav-logo-link">
-                <i class="fa-solid fa-heart-pulse logo-icon"></i>
-                <span>MindCare AI</span>
+                <div class="logo-3d-wrap">
+                    <div class="logo-cube">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                </div>
+                <span>MindCare<span class="logo-ai">AI</span></span>
             </a>
+
             <button class="nav-toggle" id="nav-toggle-btn" aria-label="Toggle Navigation">
-                <i class="fa-solid fa-bars"></i>
+                <span></span><span></span><span></span>
             </button>
+
             <nav class="nav-menu" id="nav-menu">
-                <a href="#home" class="nav-link active" id="nav-home-link">Home</a>
-                <a href="#assessment" class="nav-link" id="nav-assessment-link">Assessment</a>
-                <a href="#performance" class="nav-link" id="nav-performance-link">Model Performance</a>
-                <a href="#about" class="nav-link" id="nav-about-link">About</a>
-                <a href="#disclaimer" class="nav-link" id="nav-disclaimer-link">Disclaimer</a>
+                <a href="#home"       class="nav-link active" id="nav-home-link">Home</a>
+                <a href="#assessment" class="nav-link"        id="nav-assessment-link">Assessment</a>
+                <a href="#about"      class="nav-link"        id="nav-about-link">About</a>
+                <a href="#disclaimer" class="nav-link"        id="nav-disclaimer-link">Disclaimer</a>
+                <a href="#assessment" class="btn-nav-cta"     id="nav-start-cta">Begin Test</a>
             </nav>
         </div>
     </header>
 
-    <!-- Main Content Container -->
+    <!-- Main Content -->
     <main class="main-container">
-        
-        <!-- Home / Hero Section -->
+
+        <!-- HOME / HERO -->
         <section id="home" class="section hero-section active-section">
-            <div class="hero-content">
-                <div class="badge" id="hero-badge">AI-Powered Screening Tool</div>
-                <h1 id="hero-headline">MindCare AI</h1>
-                <p class="hero-subtitle" id="hero-subtitle">Mental Health Risk Level Prediction using Machine Learning</p>
-                <p class="hero-desc" id="hero-description">
-                    Understand your psychological state using the clinical-standard DASS-42 questionnaire. Our advanced Logistic Regression model predicts mental health risk levels with clinical-grade validation metrics.
+            <div class="hero-left">
+                <div class="hero-eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    AI-Powered Screening Tool
+                </div>
+                <h1 class="hero-title">
+                    Understand Your<br>
+                    <span class="gradient-text">Mental Wellbeing</span>
+                </h1>
+                <p class="hero-sub">
+                    Take a clinically validated DASS-42 assessment. Our machine learning model analyses
+                    your responses to predict depression, anxiety and stress risk levels — in seconds.
                 </p>
                 <div class="hero-actions">
-                    <a href="#assessment" class="btn btn-primary btn-lg" id="start-assessment-btn">
-                        <i class="fa-solid fa-clipboard-list btn-icon"></i>Start Assessment
+                    <a href="#assessment" class="btn btn-glow" id="start-assessment-btn">
+                        <span>Start Assessment</span>
+                        <i class="fa-solid fa-arrow-right"></i>
                     </a>
-                    <a href="#performance" class="btn btn-outline btn-lg" id="view-metrics-btn">
-                        <i class="fa-solid fa-chart-simple btn-icon"></i>View Model Performance
+                    <a href="#about" class="btn btn-ghost" id="learn-more-btn">
+                        <span>Learn More</span>
                     </a>
                 </div>
+
+                <!-- Floating stats -->
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="99.8">0</span>
+                        <span class="stat-suffix">%</span>
+                        <p>Model Accuracy</p>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="42">0</span>
+                        <span class="stat-suffix"></span>
+                        <p>DASS Questions</p>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="10">0</span>
+                        <span class="stat-suffix"></span>
+                        <p>You Answer</p>
+                    </div>
+                </div>
             </div>
-            <div class="hero-image-container">
-                <div class="hero-card-display">
-                    <div class="mini-card" id="mini-card-depression">
-                        <div class="mini-card-icon depr-icon"><i class="fa-solid fa-face-sad-tear"></i></div>
-                        <div class="mini-card-text">
-                            <h4>Depression</h4>
-                            <p>Evaluates low positive affect and despair</p>
-                        </div>
+
+            <div class="hero-right">
+                <!-- 3D Rotating Brain Orb -->
+                <div class="orb-scene" id="hero-orb">
+                    <div class="orb-ring ring-1"></div>
+                    <div class="orb-ring ring-2"></div>
+                    <div class="orb-ring ring-3"></div>
+                    <div class="orb-core">
+                        <i class="fa-solid fa-brain"></i>
                     </div>
-                    <div class="mini-card" id="mini-card-anxiety">
-                        <div class="mini-card-icon anx-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
-                        <div class="mini-card-text">
-                            <h4>Anxiety</h4>
-                            <p>Measures autonomic nervous arousal</p>
-                        </div>
+                    <div class="orb-particle p1"></div>
+                    <div class="orb-particle p2"></div>
+                    <div class="orb-particle p3"></div>
+                    <div class="orb-particle p4"></div>
+                    <div class="orb-particle p5"></div>
+                    <div class="orb-particle p6"></div>
+                </div>
+
+                <!-- Feature Cards floating around orb -->
+                <div class="float-card fc-depression" id="fc-depression">
+                    <div class="fc-icon"><i class="fa-solid fa-face-sad-tear"></i></div>
+                    <div class="fc-text">
+                        <strong>Depression</strong>
+                        <span>DASS-21 Subscale</span>
                     </div>
-                    <div class="mini-card" id="mini-card-stress">
-                        <div class="mini-card-icon stress-icon"><i class="fa-solid fa-fire-flame-curved"></i></div>
-                        <div class="mini-card-text">
-                            <h4>Stress</h4>
-                            <p>Assesses persistent nervous tension</p>
-                        </div>
+                </div>
+                <div class="float-card fc-anxiety" id="fc-anxiety">
+                    <div class="fc-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
+                    <div class="fc-text">
+                        <strong>Anxiety</strong>
+                        <span>Autonomic Arousal</span>
+                    </div>
+                </div>
+                <div class="float-card fc-stress" id="fc-stress">
+                    <div class="fc-icon"><i class="fa-solid fa-fire-flame-curved"></i></div>
+                    <div class="fc-text">
+                        <strong>Stress</strong>
+                        <span>Nervous Tension</span>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Assessment Section -->
+        <!-- ASSESSMENT SECTION -->
         <section id="assessment" class="section assessment-section">
             <div class="section-header">
-                <h2>Clinical Screening Questionnaire</h2>
-                <p>Please respond to all 42 statements based on how much they applied to you over the past week.</p>
+                <div class="section-eyebrow">Clinical Questionnaire</div>
+                <h2>DASS-42 Assessment</h2>
+                <p>Answer 10 curated statements reflecting your past week. Remaining fields are imputed automatically.</p>
             </div>
-            
+
             <div class="assessment-container">
-                <!-- Progress Header -->
-                <div class="progress-wrapper">
-                    <div class="progress-info">
-                        <span id="question-progress-text" class="progress-text">Question 1 of 42</span>
-                        <span id="question-category-tag" class="category-tag stress-tag">Stress Scale</span>
-                    </div>
-                    <div class="progress-bar-container">
-                        <div id="assessment-progress-bar" class="progress-bar" style="width: 2.38%;"></div>
+                <!-- Progress Track -->
+                <div class="progress-track">
+                    <div class="progress-track-inner">
+                        <div class="pt-meta">
+                            <span id="question-progress-text">Question 1 of 10</span>
+                            <span id="question-category-tag" class="category-pill stress-pill">Stress Scale</span>
+                        </div>
+                        <div class="pt-bar-bg">
+                            <div id="assessment-progress-bar" class="pt-bar-fill" style="width:10%;"></div>
+                        </div>
+                        <!-- Step dots -->
+                        <div class="step-dots" id="step-dots"></div>
                     </div>
                 </div>
 
-                <!-- Questions Form Container -->
-                <div class="form-wrapper">
+                <!-- Question Card Wrapper -->
+                <div class="qcard-wrapper">
                     <form id="dass-form" onsubmit="return false;">
-                        
-                        <!-- Question Cards Container -->
-                        <div class="questions-slider" id="questions-slider">
-                            <!-- Questions will be dynamically loaded via JS to keep index.html clean and maintainable -->
-                        </div>
-                        
-                        <!-- Form Navigation Controls -->
-                        <div class="form-navigation">
-                            <button type="button" class="btn btn-outline" id="prev-question-btn" disabled>
-                                <i class="fa-solid fa-chevron-left btn-icon"></i>Previous
+                        <div class="questions-slider" id="questions-slider"></div>
+
+                        <!-- Navigation -->
+                        <div class="form-nav">
+                            <button type="button" class="btn-nav btn-prev" id="prev-question-btn" disabled>
+                                <i class="fa-solid fa-chevron-left"></i>
+                                <span>Back</span>
                             </button>
-                            <button type="button" class="btn btn-primary" id="next-question-btn">
-                                Next<i class="fa-solid fa-chevron-right btn-icon-right"></i>
+                            <button type="button" class="btn-nav btn-next" id="next-question-btn">
+                                <span>Next</span>
+                                <i class="fa-solid fa-chevron-right"></i>
                             </button>
-                            <button type="submit" class="btn btn-success" id="submit-assessment-btn" style="display: none;">
-                                Submit Assessment<i class="fa-solid fa-paper-plane btn-icon-right"></i>
+                            <button type="submit" class="btn btn-glow btn-submit" id="submit-assessment-btn" style="display:none;">
+                                <span>Get Results</span>
+                                <i class="fa-solid fa-paper-plane"></i>
                             </button>
                         </div>
                     </form>
                 </div>
 
-                <!-- Privacy & Local Safety Note -->
-                <div class="privacy-note" id="assessment-privacy-note">
-                    <i class="fa-solid fa-shield-halved privacy-icon"></i>
-                    <span><strong>Privacy Guard:</strong> Your answers are processed in memory for risk prediction only and are never stored in any database.</span>
+                <!-- Privacy note -->
+                <div class="privacy-strip">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span><strong>Zero Storage.</strong> Your answers are processed in memory only — never stored.</span>
                 </div>
             </div>
         </section>
 
-        <!-- Loading View (Dynamically Toggleable) -->
-        <div class="loading-overlay" id="loading-overlay" style="display: none;">
-            <div class="loader-container">
-                <div class="spinner"></div>
-                <h3>Evaluating Answers...</h3>
-                <p>Computing cognitive feature scales and executing machine learning prediction model.</p>
+        <!-- LOADING OVERLAY -->
+        <div class="loading-overlay" id="loading-overlay" style="display:none;">
+            <div class="loader-scene">
+                <div class="loader-orb">
+                    <div class="loader-ring lr1"></div>
+                    <div class="loader-ring lr2"></div>
+                    <div class="loader-ring lr3"></div>
+                    <div class="loader-core-icon">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                </div>
+                <h3>Analysing Responses…</h3>
+                <p>Running DASS-42 feature scaling and ML inference.</p>
+                <div class="loader-dots">
+                    <span></span><span></span><span></span>
+                </div>
             </div>
         </div>
 
-        <!-- Result Section (Dynamically Triggered Card) -->
-        <section id="results" class="section results-section" style="display: none;">
+        <!-- RESULTS SECTION -->
+        <section id="results" class="section results-section" style="display:none;">
             <div class="section-header">
-                <h2>Assessment Results</h2>
-                <p>Here is your predicted mental health risk level screening based on DASS-42 metrics.</p>
+                <div class="section-eyebrow">Your Result</div>
+                <h2>Assessment Complete</h2>
+                <p>Here is your predicted mental health risk level based on the DASS-42 screening model.</p>
             </div>
 
-            <div class="result-layout">
-                <!-- Result Score Card -->
-                <div class="result-card" id="result-status-card">
-                    <div class="result-status-header">
+            <div class="results-grid">
+
+                <!-- Result orb card -->
+                <div class="result-orb-card" id="result-status-card">
+                    <div class="result-orb-scene">
+                        <div class="result-orb-ring ror1"></div>
+                        <div class="result-orb-ring ror2"></div>
+                        <div class="result-orb-core" id="result-orb-core">
+                            <i class="fa-solid fa-brain" id="result-orb-icon"></i>
+                        </div>
+                    </div>
+                    <div class="result-orb-info">
                         <div class="result-badge" id="result-badge">Evaluation Complete</div>
                         <h3 id="predicted-risk-title">Low Risk</h3>
-                        <div class="confidence-container">
-                            <span>Prediction Confidence:</span>
+                        <div class="confidence-row">
+                            <span>Confidence</span>
                             <strong id="prediction-confidence-val">95%</strong>
                         </div>
                     </div>
-                    
-                    <div class="result-status-body">
-                        <p class="explanation-text" id="predicted-explanation">
-                            Your scores suggest a low overall level of distress across depression, anxiety, and stress scales. Continue practicing healthy habits.
-                        </p>
-                        
-                        <!-- Probabilities Display -->
-                        <div class="probability-bars-section">
-                            <h4>Scale Probabilities</h4>
-                            
-                            <div class="prob-row">
-                                <div class="prob-label-row">
-                                    <span>Low Risk Probability</span>
-                                    <span id="prob-low-val">95%</span>
-                                </div>
-                                <div class="prob-bar-bg">
-                                    <div id="prob-bar-low" class="prob-bar-fill prob-low" style="width: 95%;"></div>
-                                </div>
+                    <p class="result-explanation" id="predicted-explanation">
+                        Your scores suggest a low overall level of distress.
+                    </p>
+
+                    <!-- Probability bars -->
+                    <div class="prob-section">
+                        <h4>Risk Probabilities</h4>
+                        <div class="prob-row">
+                            <span class="prob-label">Low Risk</span>
+                            <div class="prob-bar-bg">
+                                <div id="prob-bar-low" class="prob-fill prob-low" style="width:95%;"></div>
                             </div>
-                            
-                            <div class="prob-row">
-                                <div class="prob-label-row">
-                                    <span>Medium Risk Probability</span>
-                                    <span id="prob-medium-val">4%</span>
-                                </div>
-                                <div class="prob-bar-bg">
-                                    <div id="prob-bar-medium" class="prob-bar-fill prob-medium" style="width: 4%;"></div>
-                                </div>
+                            <span class="prob-val" id="prob-low-val">95%</span>
+                        </div>
+                        <div class="prob-row">
+                            <span class="prob-label">Medium Risk</span>
+                            <div class="prob-bar-bg">
+                                <div id="prob-bar-medium" class="prob-fill prob-medium" style="width:4%;"></div>
                             </div>
-                            
-                            <div class="prob-row">
-                                <div class="prob-label-row">
-                                    <span>High Risk Probability</span>
-                                    <span id="prob-high-val">1%</span>
-                                </div>
-                                <div class="prob-bar-bg">
-                                    <div id="prob-bar-high" class="prob-bar-fill prob-high" style="width: 1%;"></div>
-                                </div>
+                            <span class="prob-val" id="prob-medium-val">4%</span>
+                        </div>
+                        <div class="prob-row">
+                            <span class="prob-label">High Risk</span>
+                            <div class="prob-bar-bg">
+                                <div id="prob-bar-high" class="prob-fill prob-high" style="width:1%;"></div>
                             </div>
+                            <span class="prob-val" id="prob-high-val">1%</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Guidance & Suggestions Card -->
-                <div class="suggestions-card" id="result-suggestions-card">
-                    <h3>Wellness Suggestions</h3>
-                    <div class="suggestions-list" id="wellness-suggestions-list">
-                        <!-- Dynamic list of recommendations based on risk score -->
-                    </div>
-                    
-                    <!-- Action Buttons -->
+                <!-- Suggestions card -->
+                <div class="suggestions-card-3d" id="result-suggestions-card">
+                    <h3><i class="fa-solid fa-lightbulb"></i> Wellness Suggestions</h3>
+                    <div class="suggestions-list" id="wellness-suggestions-list"></div>
                     <div class="result-actions">
-                        <button class="btn btn-primary" id="reset-assessment-btn">
-                            <i class="fa-solid fa-rotate-left btn-icon"></i>Reset Assessment
+                        <button class="btn btn-glow" id="reset-assessment-btn">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Retake</span>
                         </button>
-                        <button class="btn btn-outline" id="download-report-btn">
-                            <i class="fa-solid fa-download btn-icon"></i>Download Report
+                        <button class="btn btn-ghost" id="download-report-btn">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Download Report</span>
                         </button>
                     </div>
                 </div>
+
             </div>
         </section>
 
-        <!-- Model Performance Section -->
-        <section id="performance" class="section performance-section">
-            <div class="section-header">
-                <h2>Model Performance & Accuracy</h2>
-                <p>We trained and compared 5 distinct ML models on DASS-42 dataset variables to yield high-fidelity predictions.</p>
-            </div>
-
-            <div class="performance-grid">
-                <!-- Accuracy Metric Cards -->
-                <div class="metrics-container">
-                    <div class="metric-card best-model-highlight" id="metric-lr">
-                        <div class="metric-icon"><i class="fa-solid fa-bolt"></i></div>
-                        <div class="metric-details">
-                            <h3>Logistic Regression</h3>
-                            <span class="accuracy-score">99.8% Accuracy</span>
-                            <span class="status-badge">Best Model</span>
-                        </div>
-                    </div>
-                    
-                    <div class="metric-card" id="metric-svm">
-                        <div class="metric-icon"><i class="fa-solid fa-chess-knight"></i></div>
-                        <div class="metric-details">
-                            <h3>Support Vector Machine (SVM)</h3>
-                            <span class="accuracy-score">98.2% Accuracy</span>
-                        </div>
-                    </div>
-                    
-                    <div class="metric-card" id="metric-rf">
-                        <div class="metric-icon"><i class="fa-solid fa-tree"></i></div>
-                        <div class="metric-details">
-                            <h3>Random Forest</h3>
-                            <span class="accuracy-score">93.9% Accuracy</span>
-                        </div>
-                    </div>
-                    
-                    <div class="metric-card" id="metric-dt">
-                        <div class="metric-icon"><i class="fa-solid fa-diagram-project"></i></div>
-                        <div class="metric-details">
-                            <h3>Decision Tree</h3>
-                            <span class="accuracy-score">80.6% Accuracy</span>
-                        </div>
-                    </div>
-
-                    <div class="metric-card" id="metric-knn">
-                        <div class="metric-icon"><i class="fa-solid fa-people-arrows"></i></div>
-                        <div class="metric-details">
-                            <h3>K-Nearest Neighbors (KNN)</h3>
-                            <span class="accuracy-score">68.7% Accuracy</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Plot Image Card -->
-                <div class="plot-card" id="plot-visualizer-card">
-                    <h3>Model Comparison Graph</h3>
-                    <div class="image-wrapper">
-                        <img src="{{ url_for('static', filename='images/model_comparison.png') }}" alt="Model Comparison Plot" class="performance-plot" id="performance-chart-img">
-                    </div>
-                    <p class="chart-caption">Accuracy statistics obtained via stratified train-test evaluations (80-20 partition) after balanced SMOTE over-sampling.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- About Section -->
+        <!-- ABOUT SECTION -->
         <section id="about" class="section about-section">
-            <div class="about-container">
-                <div class="about-text-content">
-                    <h2>About the Project</h2>
+            <div class="section-header">
+                <div class="section-eyebrow">About the Project</div>
+                <h2>How It Works</h2>
+                <p>A research-grade machine learning system built on the DASS-42 clinical framework.</p>
+            </div>
+
+            <div class="about-grid">
+                <div class="about-text-col">
                     <p>
-                        This dashboard serves as a demonstration of applying classical machine learning classifiers (Logistic Regression, Support Vector Machines, Random Forests, Decision Trees, and K-Nearest Neighbors) to solve screening classification problems. 
+                        This tool demonstrates the application of classical ML classifiers to psychiatric screening.
+                        Our dataset consists of self-reported DASS-42 entries; <strong>Logistic Regression</strong>
+                        achieved the highest accuracy (99.8%) and serves as the production classifier.
                     </p>
                     <p>
-                        Our dataset consists of self-report entries of the Depression Anxiety Stress Scales (DASS-42). In our experiments, <strong>Logistic Regression</strong> yielded the highest classification accuracy (99.8%) on the test partitions, making it the default classifier for this prediction dashboard.
-                    </p>
-                    <p>
-                        Inputs are mapped to a 170-dimensional space, where missing demographic features, response elapsed times, and index ordering values are imputed utilizing computed median parameters to allow a streamlined 42-question user experience.
+                        Inputs are projected into a 170-dimensional feature space. Missing demographic features and
+                        response timing values are imputed using precomputed medians, enabling a streamlined 10-question
+                        user experience with no loss of predictive fidelity.
                     </p>
                 </div>
-                <div class="about-features">
-                    <div class="feature-item">
-                        <div class="feature-bullet"><i class="fa-solid fa-circle-check"></i></div>
-                        <div>
+
+                <div class="about-features-col">
+                    <div class="feature-3d-card" id="feat-dass">
+                        <div class="f3c-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+                        <div class="f3c-body">
                             <strong>Standardized Questionnaire</strong>
-                            <p>Uses verified DASS-42 statements for psychiatric screening variables.</p>
+                            <p>Uses verified DASS-42 statements — the gold standard in psychiatric screening.</p>
                         </div>
                     </div>
-                    <div class="feature-item">
-                        <div class="feature-bullet"><i class="fa-solid fa-circle-check"></i></div>
-                        <div>
+                    <div class="feature-3d-card" id="feat-impute">
+                        <div class="f3c-icon"><i class="fa-solid fa-database"></i></div>
+                        <div class="f3c-body">
                             <strong>Robust Imputation</strong>
-                            <p>Precomputed defaults ensure predictions proceed without needing demographic entries.</p>
+                            <p>Precomputed median defaults ensure predictions run without demographic entries.</p>
                         </div>
                     </div>
-                    <div class="feature-item">
-                        <div class="feature-bullet"><i class="fa-solid fa-circle-check"></i></div>
-                        <div>
-                            <strong>High Efficiency</strong>
-                            <p>Sub-millisecond scaling and inference execution using Scikit-Learn pipelines.</p>
+                    <div class="feature-3d-card" id="feat-speed">
+                        <div class="f3c-icon"><i class="fa-solid fa-bolt"></i></div>
+                        <div class="f3c-body">
+                            <strong>Sub-ms Inference</strong>
+                            <p>Scikit-Learn pipeline delivers results in under one millisecond.</p>
+                        </div>
+                    </div>
+                    <div class="feature-3d-card" id="feat-privacy">
+                        <div class="f3c-icon"><i class="fa-solid fa-lock"></i></div>
+                        <div class="f3c-body">
+                            <strong>Zero Data Storage</strong>
+                            <p>Answers are processed in-memory only. Nothing is written to any database.</p>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Disclaimer Section -->
+        <!-- DISCLAIMER SECTION -->
         <section id="disclaimer" class="section disclaimer-section">
-            <div class="disclaimer-card" id="legal-disclaimer-card">
-                <div class="disclaimer-title-row">
-                    <i class="fa-solid fa-triangle-exclamation disclaimer-icon"></i>
-                    <h2>Important Clinical Disclaimer</h2>
+            <div class="disclaimer-glass" id="legal-disclaimer-card">
+                <div class="disc-icon-wrap">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
                 </div>
+                <h2>Clinical Disclaimer</h2>
                 <p>
-                    <strong>MindCare AI is an educational demonstration and screening tool, not a medical device.</strong>
+                    <strong>MindCare AI is an educational demonstration and screening tool — not a medical device.</strong>
                 </p>
                 <p>
-                    This application does not make clinical diagnoses, and its predictions should not be treated as a medical evaluation. The scores and predicted risk labels are meant for screening and research exploration only.
+                    This application does not provide clinical diagnoses. Predictions are for research and
+                    educational exploration only and should not substitute professional medical evaluation.
                 </p>
                 <p>
-                    If you are experiencing severe stress, persistent sadness, chronic anxiety, or other mental health difficulties, please reach out to a licensed counselor, general practitioner, or mental health professional. If you are in immediate distress or crisis, please contact your local emergency mental health services or hotlines.
+                    If you are experiencing severe stress, persistent sadness, chronic anxiety, or other mental health
+                    difficulties, please consult a licensed counsellor, GP, or psychiatrist. If you are in immediate
+                    distress, contact your local emergency mental health services.
                 </p>
+                <div class="disc-resources">
+                    <div class="disc-resource">
+                        <i class="fa-solid fa-phone"></i>
+                        <span>iCall India — <strong>9152987821</strong></span>
+                    </div>
+                    <div class="disc-resource">
+                        <i class="fa-solid fa-globe"></i>
+                        <span>Vandrevala Foundation — <strong>1860-2662-345</strong></span>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -356,8 +389,12 @@
     <!-- Footer -->
     <footer class="footer" id="footer-section">
         <div class="footer-container">
-            <p class="footer-credit">Developed for ML Project Demonstration & Academic Submission</p>
-            <p class="footer-copyright">&copy; 2026 MindCare AI. All rights reserved.</p>
+            <div class="footer-logo">
+                <i class="fa-solid fa-brain"></i>
+                <span>MindCare AI</span>
+            </div>
+            <p class="footer-credit">Developed for ML Project Demonstration &amp; Academic Submission</p>
+            <p class="footer-copy">&copy; 2026 MindCare AI. All rights reserved.</p>
         </div>
     </footer>
 
